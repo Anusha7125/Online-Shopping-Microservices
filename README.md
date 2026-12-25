@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-The Online Shopping Application is a microservices-based application developed using Java Spring Boot. It is divided into independent services for managing users, products, orders, and payments.
+The Online Shopping Application is a microservices-based backend application developed using Java Spring Boot. It consists of independent services to manage users, products, orders, and payments.
 
-The application uses Spring Cloud Netflix Eureka for service registration and discovery and Spring Cloud API Gateway to route client requests to the appropriate services.
+The application uses Spring Cloud Netflix Eureka for service registration and discovery and Spring Cloud API Gateway for centralized API routing. MySQL is used for persistent data storage, and Docker Compose is used to containerize and run the application.
 
 ## 2. Technologies Used
 
@@ -13,120 +13,192 @@ The application uses Spring Cloud Netflix Eureka for service registration and di
 - Spring Cloud
 - Spring Cloud Netflix Eureka
 - Spring Cloud API Gateway
-- MySQL 8.0
 - Spring Data JPA
+- MySQL 8.0
 - Maven
+- Docker and Docker Compose
 - Postman
 - Visual Studio Code
+- Git and GitHub
 
 ## 3. Microservices Architecture
 
 The application consists of six components:
 
-| Service | Port | Responsibility |
+| Component | Port | Responsibility |
 |---|---:|---|
-| API Gateway | 8080 | Routes client requests |
+| API Gateway | 8085 (host) | Centralized API routing |
 | Product Service | 8081 | Product CRUD operations |
-| User Service | 8082 | User CRUD operations |
-| Order Service | 8083 | Order CRUD operations |
-| Payment Service | 8084 | Payment record management |
+| User Service | 8082 | User registration and management |
+| Order Service | 8083 | Order management |
+| Payment Service | 8084 | Simulated payment management |
 | Eureka Server | 8761 | Service registration and discovery |
+
+Refer to the architecture diagram included in this repository.
 
 ## 4. Database Design
 
-Each microservice uses its own MySQL database.
+Each business microservice maintains a separate MySQL database.
 
-- userdb
-- productdb
-- orderdb
-- paymentdb
+- `userdb`
+- `productdb`
+- `orderdb`
+- `paymentdb`
 
-Hibernate automatically creates and updates tables using JPA configuration.
+Hibernate automatically creates and updates database tables through Spring Data JPA configuration.
+
+The database creation script is available at:
+
+`database/online_shopping_schema.sql`
 
 ## 5. API Endpoints
 
-All requests can be accessed through the API Gateway.
+All business API requests can be accessed through the API Gateway.
 
-**Product Service**
-- GET `/api/products`
-- GET `/api/products/{id}`
-- POST `/api/products`
-- PUT `/api/products/{id}`
-- DELETE `/api/products/{id}`
+Base URL:
 
-**User Service**
-- GET `/api/users`
-- GET `/api/users/{id}`
-- POST `/api/users`
-- PUT `/api/users/{id}`
-- DELETE `/api/users/{id}`
+`http://localhost:8085`
 
-**Order Service**
-- GET `/api/orders`
-- GET `/api/orders/{id}`
-- POST `/api/orders`
-- PUT `/api/orders/{id}`
-- DELETE `/api/orders/{id}`
+### Product Service
 
-**Payment Service**
-- GET `/api/payments`
-- GET `/api/payments/{id}`
-- POST `/api/payments`
-- PUT `/api/payments/{id}`
-- DELETE `/api/payments/{id}`
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/products` | Create product |
+| GET | `/api/products` | Get all products |
+| GET | `/api/products/{id}` | Get product by ID |
+| PUT | `/api/products/{id}` | Update product |
+| DELETE | `/api/products/{id}` | Delete product |
 
-## 6. How to Run the Application
+### User Service
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/users` | Create user |
+| GET | `/api/users` | Get all users |
+| GET | `/api/users/{id}` | Get user by ID |
+| PUT | `/api/users/{id}` | Update user |
+| DELETE | `/api/users/{id}` | Delete user |
+
+### Order Service
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/orders` | Create order |
+| GET | `/api/orders` | Get all orders |
+| GET | `/api/orders/{id}` | Get order by ID |
+| PUT | `/api/orders/{id}` | Update order |
+| DELETE | `/api/orders/{id}` | Delete order |
+
+### Payment Service
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/payments` | Create payment record |
+| GET | `/api/payments` | Get all payment records |
+| GET | `/api/payments/{id}` | Get payment by ID |
+| PUT | `/api/payments/{id}` | Update payment |
+| DELETE | `/api/payments/{id}` | Delete payment record |
+
+## 6. Running the Application Using Docker
 
 ### Prerequisites
-- JDK 21
-- Maven 3.9+
-- MySQL 8.0
-- Visual Studio Code
+
+- Docker Desktop
+- Docker Compose
+- Git
 
 ### Steps
 
-1. Start the MySQL server.
-2. Create the four databases using `online_shopping_schema.sql`.
-3. Configure MySQL credentials in each service's `application.properties`.
-4. Start the Eureka Discovery Server on port 8761.
-5. Start Product Service on port 8081.
-6. Start User Service on port 8082.
-7. Start Order Service on port 8083.
-8. Start Payment Service on port 8084.
-9. Start API Gateway on port 8080.
+1. Clone the repository:
 
-### Eureka Dashboard
+   `git clone https://github.com/Anusha7125/Online-Shopping-Microservices.git`
 
-Open the following URL in your browser:
+2. Navigate to the project directory:
 
-`http://localhost:8761`
+   `cd Online-Shopping-Microservices`
 
-Registered services can be monitored through the dashboard.
+3. Create a `.env` file by copying `.env.example`.
 
-## 7. Testing
+   On Windows PowerShell:
 
-The REST APIs were tested using Postman.
+   `Copy-Item .env.example .env`
 
-CRUD operations were tested for all four business services. API Gateway endpoints were also tested, and successful HTTP 200 responses were received for GET requests.
+4. Open `.env` and configure your MySQL root password.
+
+5. Start all containers:
+
+   `docker compose up -d`
+
+6. Check container status:
+
+   `docker compose ps`
+
+7. View application logs if required:
+
+   `docker compose logs -f`
+
+### Application URLs
+
+- API Gateway: `http://localhost:8085`
+- Eureka Dashboard: `http://localhost:8761`
+
+### Stopping the Application
+
+`docker compose down`
+
+To remove containers and the database volume:
+
+`docker compose down -v`
+
+**Warning:** The `-v` option deletes persisted database data.
+
+## 7. Testing Using Postman
+
+All REST APIs were tested using Postman.
+
+CRUD operations were tested for Product, User, Order, and Payment services.
+
+The Postman collection is available in the repository:
+
+`postman_collection.json`
+
+### Importing the Collection
+
+1. Open Postman.
+2. Click Import.
+3. Select `postman_collection.json`.
+4. Open the imported collection.
+5. Send requests using the API Gateway base URL.
 
 ## 8. Project Features
 
-- Independent microservices architecture
-- RESTful API development
-- CRUD operations
-- Separate databases for each service
-- Service registration and discovery using Eureka
-- Centralized request routing through API Gateway
-- API testing using Postman
+- Independent Spring Boot microservices.
+- RESTful API development.
+- CRUD operations for users, products, orders, and payments.
+- Separate MySQL databases for business services.
+- Service registration and discovery using Eureka.
+- Centralized request routing using Spring Cloud API Gateway.
+- Docker containerization and orchestration.
+- API testing using Postman.
 
 ## 9. Future Enhancements
 
 - Implement inter-service communication using OpenFeign.
 - Add authentication and authorization using Spring Security.
 - Integrate a real payment gateway.
-- Add Docker and Docker Compose support.
 - Implement centralized logging and monitoring.
+- Add automated unit and integration testing.
 
-## 10. Conclusion
+## 10. Limitations
 
-This project demonstrates the development of an online shopping application using Java Spring Boot Microservices. It provides practical experience in REST APIs, database integration, service discovery, API Gateway configuration, and microservices architecture.
+- Payment processing is simulated; no real payment gateway is integrated.
+- Order records store user and product IDs without validating them through inter-service calls.
+- Authentication and authorization are not implemented.
+
+## 11. Conclusion
+
+This project demonstrates the development and deployment of an online shopping backend using Java Spring Boot Microservices. It provides practical experience in REST API development, database integration, service discovery, API Gateway configuration, Docker containerization, and API testing.
+
+## 12. GitHub Repository
+
+[Online Shopping Microservices](https://github.com/Anusha7125/Online-Shopping-Microservices)
